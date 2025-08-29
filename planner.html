@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Study Planner</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📚 Smart Study Planner</h1>
+            <p>Organize your studies with AI-powered planning</p>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTasks">0</div>
+                <div>Total Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="completedTasks">0</div>
+                <div>Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pendingTasks">0</div>
+                <div>Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="overdueTasks">0</div>
+                <div>Overdue</div>
+            </div>
+        </div>
+
+        <!-- AI Suggestions -->
+        <div class="ai-suggestions" id="aiSuggestions">
+            <h3>🤖 AI Study Plan for Today</h3>
+            <div id="suggestionsContent"></div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button class="btn" onclick="openTaskModal()">➕ Add Task</button>
+            <button class="btn btn-secondary" onclick="toggleView()">📅 Calendar View</button>
+            <button class="btn btn-secondary" onclick="generateAIplan()">🧠 Generate AI Plan</button>
+            <button class="btn btn-secondary" onclick="showExportOptions()">📥 Export Data</button>
+        </div>
+
+        <!-- View Toggle -->
+        <div class="view-toggle">
+            <button class="toggle-btn active" onclick="switchView('tasks')">Tasks</button>
+            <button class="toggle-btn" onclick="switchView('calendar')">Calendar</button>
+        </div>
+
+        <!-- Search and Filter -->
+        <div class="search-filter">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search tasks and notes...">
+            <select class="filter-select" id="categoryFilter">
+                <option value="">All Categories</option>
+                <option value="Math">Math</option>
+                <option value="Science">Science</option>
+                <option value="Literature">Literature</option>
+                <option value="History">History</option>
+                <option value="Language">Language</option>
+                <option value="Programming">Programming</option>
+                <option value="Other">Other</option>
+            </select>
+            <select class="filter-select" id="priorityFilter">
+                <option value="">All Priorities</option>
+                <option value="High">High Priority</option>
+                <option value="Medium">Medium Priority</option>
+                <option value="Low">Low Priority</option>
+            </select>
+        </div>
+
+        <!-- Tasks Container -->
+        <div class="tasks-container" id="tasksView">
+            <h3 style="margin-bottom: 20px;">Your Study Tasks</h3>
+            <div id="tasksList"></div>
+        </div>
+
+        <!-- Calendar View -->
+        <div class="calendar-view" id="calendarView">
+            <div class="calendar-header">
+                <button class="btn btn-secondary" onclick="previousMonth()">← Previous</button>
+                <h3 id="currentMonth"></h3>
+                <button class="btn btn-secondary" onclick="nextMonth()">Next →</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-bottom: 10px;">
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Sun</div>
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Mon</div>
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Tue</div>
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Wed</div>
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Thu</div>
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Fri</div>
+                <div style="text-align: center; font-weight: bold; padding: 10px;">Sat</div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+        </div>
+
+        <!-- Import/Export Section -->
+        <div class="import-section">
+            <h3>📊 Import/Export Data</h3>
+            <div class="export-buttons">
+                <button class="btn btn-secondary" onclick="exportJSON()">Export JSON</button>
+                <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
+            </div>
+            <div class="file-input">
+                <label for="importFile">Import Data:</label>
+                <input type="file" id="importFile" accept=".json,.csv" onchange="importData(event)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeTaskModal()">&times;</span>
+            <h3 id="modalTitle">Add New Task</h3>
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title:</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDeadline">Deadline:</label>
+                    <input type="datetime-local" id="taskDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskPriority">Priority:</label>
+                    <select id="taskPriority" required>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskCategory">Category:</label>
+                    <select id="taskCategory" required>
+                        <option value="Math">Math</option>
+                        <option value="Science">Science</option>
+                        <option value="Literature">Literature</option>
+                        <option value="History">History</option>
+                        <option value="Language">Language</option>
+                        <option value="Programming">Programming</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="taskNotes">Notes:</label>
+                    <div class="toolbar">
+                        <button type="button" onclick="formatText('bold')"><b>B</b></button>
+                        <button type="button" onclick="formatText('italic')"><i>I</i></button>
+                        <button type="button" onclick="insertList()">• List</button>
+                        <button type="button" onclick="insertLink()">🔗 Link</button>
+                    </div>
+                    <textarea id="taskNotes" class="notes-editor" placeholder="Add detailed notes about this task..."></textarea>
+                </div>
+                <div style="display: flex; gap: 15px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeTaskModal()">Cancel</button>
+                    <button type="button" class="btn" onclick="handleSaveTask()">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
